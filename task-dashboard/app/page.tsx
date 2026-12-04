@@ -1,94 +1,64 @@
-"use client";
-
-import { useState } from "react";
-
-import Sidebar from "@/components/Sidebar";
-import DashboardHeader from "@/components/DashboardHeader";
-import TaskList from "@/components/TaskList";
-
-import { Task } from "@/types/task";
+import DomainCard from "@/components/dashboard/DomainCard";
+import { domains } from "@/data/domains";
 
 export default function Home() {
 
-    const [tasks, setTasks] = useState<Task[]>([
-        {
-            id: 1,
-            title: "Learn React",
-            description: "Understand React components and props",
-            completed: false
-        },
-        {
-            id: 2,
-            title: "Learn TypeScript",
-            description: "Practise interfaces and types",
-            completed: false
-        },
-        {
-            id: 3,
-            title: "Learn Tailwind",
-            description: "Build responsive layouts",
-            completed: true
-        }
-    ]);
-
-    function handleComplete(id: number) {
-
-        setTasks((previousTasks) =>
-            previousTasks.map((task) =>
-                task.id === id
-                    ? { ...task, completed: !task.completed }
-                    : task
-            )
-        );
-
-    }
-
-    const completedTasks = tasks.filter(
-        (task) => task.completed
-    ).length;
-
     return (
 
-        <div className="flex min-h-screen bg-slate-100">
+        <main className="min-h-screen bg-slate-50 p-8">
 
-            <Sidebar />
+            <div className="max-w-6xl mx-auto">
 
-            <main className="flex-1 p-8">
+                {/* Header */}
 
-                <DashboardHeader />
+                <div className="mb-10">
 
-                <div className="grid grid-cols-2 gap-4 mb-8">
+                    <h1 className="text-3xl font-bold text-slate-900">
+                        Welcome to AI Hub
+                    </h1>
 
-                    <div className="bg-white p-6 rounded-lg shadow-sm">
-                        <p className="text-slate-500">
-                            Total Tasks
-                        </p>
-
-                        <h2 className="text-3xl font-bold">
-                            {tasks.length}
-                        </h2>
-                    </div>
-
-                    <div className="bg-white p-6 rounded-lg shadow-sm">
-                        <p className="text-slate-500">
-                            Completed Tasks
-                        </p>
-
-                        <h2 className="text-3xl font-bold text-green-600">
-                            {completedTasks}
-                        </h2>
-                    </div>
+                    <p className="text-slate-500 mt-2">
+                        Your central workspace for AI-powered tools.
+                    </p>
 
                 </div>
 
-                <TaskList
-                    tasks={tasks}
-                    onComplete={handleComplete}
+                {/* Search */}
+
+                <input
+                    type="text"
+                    placeholder="Search AI tools and domains..."
+                    className="w-full p-4 border rounded-xl mb-10 bg-white"
                 />
 
-            </main>
+                {/* Domains */}
 
-        </div>
+                <div className="mb-6">
+
+                    <h2 className="text-xl font-bold mb-2">
+                        Explore Domains
+                    </h2>
+
+                    <p className="text-gray-500">
+                        Select a domain to explore its specialised AI tools.
+                    </p>
+
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                    {domains.map((domain) => (
+                        <DomainCard
+                            key={domain.id}
+                            domain={domain}
+                        />
+                    ))}
+
+                </div>
+
+            </div>
+
+        </main>
 
     );
 }
