@@ -1,10 +1,12 @@
 import DomainCard from "@/components/dashboard/DomainCard";
+import MainLayout from "@/components/layout/MainLayout";
 import { domains } from "@/data/domains";
 
 export default function Home() {
 
     return (
 
+        <MainLayout>
         <main className="min-h-screen bg-slate-50 p-8">
 
             <div className="max-w-6xl mx-auto">
@@ -59,6 +61,7 @@ export default function Home() {
             </div>
 
         </main>
+        </MainLayout>
 
     );
 }

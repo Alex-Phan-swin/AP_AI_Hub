@@ -1,6 +1,7 @@
 import { domains } from "@/data/domains";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import MainLayout from "@/components/layout/MainLayout";
 
 interface PageProps {
     params: Promise<{
@@ -24,6 +25,7 @@ export default async function DomainPage({
 
     return (
 
+        <MainLayout>
         <main className="min-h-screen bg-slate-50 p-8">
 
             <div className="max-w-5xl mx-auto">
@@ -81,6 +83,7 @@ export default async function DomainPage({
             </div>
 
         </main>
+        </MainLayout>
 
     );
 }
