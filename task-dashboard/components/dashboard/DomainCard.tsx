@@ -20,9 +20,7 @@ const icons = {
     scale: Scale
 };
 
-export default function DomainCard({
-    domain
-}: DomainCardProps) {
+export default function DomainCard({domain}: DomainCardProps) {
 
     const Icon = icons[domain.icon as keyof typeof icons];
 
