@@ -1,12 +1,12 @@
 from app.strategies.execution_strategy import ExecutionStrategy
-from app.adapters.http_model_adapter import HttpModelAdapter
+from app.adapters.http_model_adapter import LocalModelAdapter
 
 
 class VisionAnalysisStrategy(ExecutionStrategy):
 
     def __init__(self):
 
-        self.model_client = HttpModelAdapter()
+        self.model_client = LocalModelAdapter()
 
     async def execute(self, request: dict) -> dict:
 

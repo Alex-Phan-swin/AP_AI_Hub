@@ -5,13 +5,14 @@ from app.adapters.model_inference_client import ModelInferenceClient
 from app.core.config_registry import ConfigRegistry
 
 
-class HttpModelAdapter(ModelInferenceClient):
+class LocalModelAdapter(ModelInferenceClient):
 
     def __init__(self):
 
         config = ConfigRegistry.access()
 
-        self.base_url = config.model_service_url
+
+        self.model_path = config.model_path
         self.model_name = config.model_name
 
     async def access(self, image_path: str, prompt: str) -> dict:

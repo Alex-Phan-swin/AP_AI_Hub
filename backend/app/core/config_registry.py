@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class ConfigRegistry(BaseSettings):
 
-    database_url: str = 'Add Later'
+    database_url: str
 
     upload_directory: Path = Path("uploads")
 
