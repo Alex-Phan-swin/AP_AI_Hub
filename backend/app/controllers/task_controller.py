@@ -145,3 +145,23 @@ async def execute_vision(
         image,
         db
     )
+
+@router.get("/")
+def get_execution_history(
+    db: Session = Depends(get_db)
+):
+
+    repository = RunRepository(db)
+
+    runs = repository.get_all()
+
+    return [
+        {
+            "id": run.id,
+            "domain": run.domain,
+            "tool": run.tool,
+            "status": run.status,
+            "created_at": run.created_at
+        }
+        for run in runs
+    ]
