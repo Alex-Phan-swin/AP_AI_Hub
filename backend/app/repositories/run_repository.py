@@ -47,3 +47,27 @@ class RunRepository:
             input_data=input_data,
             status="pending"
         )
+
+        self.db.add(run)
+        self.db.commit()
+        self.db.refresh(run)
+
+        return run
+
+    def update(self, run, output_data, status):
+
+        run.output_data = output_data
+        run.status = status
+
+        self.db.commit()
+        self.db.refresh(run)
+
+        return run
+
+    def get_all(self):
+
+        return self.db.query(Run).order_by(Run.created_at.desc()).all()
+
+    def get_by_id(self, run_id):
+
+        return self.db.query(Run).filter(Run.id == run_id).first()
