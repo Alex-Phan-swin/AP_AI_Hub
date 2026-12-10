@@ -1,6 +1,7 @@
 import DomainCard from "@/components/dashboard/DomainCard";
 import MainLayout from "@/components/layout/MainLayout";
 import { domains } from "@/data/domains";
+import MathTester from "@/components/MathTester"
 
 export default function Home() {
 
@@ -56,6 +57,10 @@ export default function Home() {
                         />
                     ))}
 
+                </div>
+
+                <div className="mt-12"> 
+                    <MathTester/>
                 </div>
 
             </div>
