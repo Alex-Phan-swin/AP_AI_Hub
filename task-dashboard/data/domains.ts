@@ -44,7 +44,7 @@ export const domains: Domain[] = [
         icon: "heart-pulse",
         color: "pink",
         tools: [
-            "Medical Document Summariser",
+            "2D MRI Analysis",
             "Health Information Assistant"
         ]
     },
