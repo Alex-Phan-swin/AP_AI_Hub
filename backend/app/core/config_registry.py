@@ -6,32 +6,33 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class ConfigRegistry(BaseSettings):
 
-    # Existing database configuration
+    # Database
     database_url: str
 
-    # Existing directories
+    # Directories
     upload_directory: Path = Path("uploads")
     model_directory: Path = Path("models")
 
     # LLM configuration
-    ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen3:4b"
+    ollama_base_url: str
+    ollama_model: str
 
     # Embedding configuration
-    embedding_model: str = "BAAI/bge-small-en-v1.5"
-    embedding_dimension: int = 384
+    embedding_model: str
+    embedding_dimension: int
 
     # Vector database configuration
-    qdrant_url: str = "http://localhost:6333"
-    qdrant_collection: str = "ai_hub_documents"
+    qdrant_url: str
+    qdrant_collection: str
 
     # RAG configuration
-    chunk_size: int = 400
-    chunk_overlap: int = 60
-    top_k: int = 5
+    chunk_size: int
+    chunk_overlap: int
+    top_k: int
 
     model_config = SettingsConfigDict(
         env_file=".env",
+        env_file_encoding="utf-8",
         extra="ignore"
     )
 
