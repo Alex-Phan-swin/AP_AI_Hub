@@ -6,6 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.controllers.task_controller import router
 from app.database.database import Base, engine
 
+from app.rag.controllers.rag_controller import router as rag_router
+from app.rag.models.document import Document, DocumentChunk
+
 from app.repositories.run_repository import Run
 
 
@@ -34,6 +37,7 @@ app.add_middleware(
 
 
 app.include_router(router)
+app.include_router(rag_router)
 
 
 @app.get("/")

@@ -12,8 +12,11 @@ class LocalModelAdapter(ModelInferenceClient):
         config = ConfigRegistry.access()
 
 
-        self.model_path = config.model_path
-        self.model_name = config.model_name
+        # self.model_path = config.model_path
+        # self.model_name = config.model_name
+
+        self.base_url = config.ollama_base_url
+        self.model_name = config.ollama_model
 
     async def access(self, image_path: str, prompt: str) -> dict:
 
