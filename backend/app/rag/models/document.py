@@ -9,7 +9,7 @@ from sqlalchemy import (
     Text
 )
 
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.database import Base
 
@@ -42,6 +42,12 @@ class Document(Base):
         default=lambda: datetime.now(timezone.utc)
     )
 
+    chunks = relationship(
+        "DocumentChunk",
+        back_populates="document",
+        cascade="all, delete-orphan"
+    )
+
 
 class DocumentChunk(Base):
 
@@ -69,4 +75,10 @@ class DocumentChunk(Base):
     page_number: Mapped[int | None] = mapped_column(
         Integer,
         nullable=True
+    )
+
+    # Access the document this chunk belongs to
+    document = relationship(
+        "Document",
+        back_populates="chunks"
     )
