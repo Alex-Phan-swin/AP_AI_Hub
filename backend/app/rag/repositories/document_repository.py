@@ -6,6 +6,7 @@ from app.rag.models.document import (
 )
 
 
+
 class DocumentRepository:
 
     def __init__(self, db: Session):
@@ -65,5 +66,14 @@ class DocumentRepository:
         return (
             self.db.query(Document)
             .order_by(Document.created_at.desc())
+            .all()
+        )
+
+    def get_chunks_by_ids(self, chunk_ids):
+
+
+        return (
+            self.db.query(DocumentChunk)
+            .filter(DocumentChunk.id.in_(chunk_ids))
             .all()
         )
