@@ -35,6 +35,7 @@ class DocumentRepository:
         for chunk in chunks:
 
             record = DocumentChunk(
+                id = chunk["id"],
                 document_id=document_id,
                 chunk_index=chunk["chunk_index"],
                 content=chunk["text"],

@@ -93,3 +93,27 @@ class VectorRepository:
                 )
             )
         )
+
+    def search(self, query_embedding, limit=5, document_ids=None):
+
+        query_filter = None
+
+        if document_ids:
+            query_filter = models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="document_id",
+                        match=models.MatchAny(any=document_ids)
+                    )
+                ]
+            )
+
+        results = self.client.query_points(
+            collection_name=self.collection,
+            query=query_embedding,
+            query_filter=query_filter,
+            limit=limit,
+            with_payload=True
+        )
+
+        return results.points
