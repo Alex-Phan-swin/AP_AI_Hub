@@ -1,14 +1,30 @@
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    UploadFile
+)
+
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.database.database import get_db
+
 from app.repositories.media_repository import MediaRepository
 
-from app.rag.services.document_ingestion_service import (
-    DocumentIngestionService
-)
+from app.rag.schemas.rag_schema import ChatRequest
 
+from app.rag.repositories.document_repository import DocumentRepository
+from app.rag.repositories.vector_repository import VectorRepository
+from app.rag.repositories.conversation_repository import ConversationRepository
+
+from app.rag.services.document_ingestion_service import DocumentIngestionService
+from app.rag.services.embedding_service import EmbeddingService
+from app.rag.services.retrieval_service import RetrievalService
+from app.rag.services.rag_service import RAGService
+
+from app.rag.adapters.ollama_adapter import OllamaAdapter
 
 router = APIRouter(
     prefix="/api/rag",
@@ -53,3 +69,113 @@ async def upload_document(
             status_code=500,
             detail="Document ingestion failed"
         )
+
+
+@router.post("/chat")
+def chat(
+    request: ChatRequest,
+    db: Session = Depends(get_db)
+):
+
+    try:
+
+        embedding_service = EmbeddingService()
+
+        vector_repository = VectorRepository()
+
+        document_repository = DocumentRepository(db)
+
+        conversation_repository = ConversationRepository(db)
+
+        retrieval_service = RetrievalService(
+            embedding_service,
+            vector_repository,
+            document_repository
+        )
+
+        llm_client = OllamaAdapter()
+
+        rag_service = RAGService(
+            retrieval_service,
+            llm_client,
+            conversation_repository
+        )
+
+        return rag_service.chat(
+            question=request.question,
+            conversation_id=request.conversation_id,
+            document_ids=request.document_ids
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Chat request failed"
+        )
+
+
+@router.get("/documents")
+def list_documents(
+    db: Session = Depends(get_db)
+):
+
+    repository = DocumentRepository(db)
+
+    documents = repository.get_all()
+
+    return [
+        {
+            "id": document.id,
+            "name": document.name,
+            "status": document.status,
+            "created_at": document.created_at
+        }
+        for document in documents
+    ]
+
+
+@router.get("/conversations/{conversation_id}")
+def get_conversation(
+    conversation_id: str,
+    db: Session = Depends(get_db)
+):
+
+    repository = ConversationRepository(db)
+
+    conversation = repository.get_conversation(
+        conversation_id
+    )
+
+    if not conversation:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+
+    messages = repository.get_history(
+        conversation_id,
+        limit=100
+    )
+
+    return {
+        "conversation_id": conversation_id,
+        "messages": [
+            {
+                "id": message.id,
+                "role": message.role,
+                "content": message.content,
+                "sources": message.sources,
+                "created_at": message.created_at
+            }
+            for message in messages
+        ]
+    }

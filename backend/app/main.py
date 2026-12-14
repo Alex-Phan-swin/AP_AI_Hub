@@ -8,6 +8,8 @@ from app.database.database import Base, engine
 
 from app.rag.controllers.rag_controller import router as rag_router
 from app.rag.models.document import Document, DocumentChunk
+from app.rag.models.conversation import Conversation, ChatMessage
+
 
 from app.repositories.run_repository import Run
 
