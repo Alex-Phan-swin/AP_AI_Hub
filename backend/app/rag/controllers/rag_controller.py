@@ -25,6 +25,9 @@ from app.rag.services.retrieval_service import RetrievalService
 from app.rag.services.rag_service import RAGService
 
 from app.rag.adapters.ollama_adapter import OllamaAdapter
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/rag",
@@ -63,11 +66,13 @@ async def upload_document(
             detail=str(error)
         )
 
-    except Exception:
+    except Exception as error:
+
+        logger.exception("Document ingestion failed")
 
         raise HTTPException(
             status_code=500,
-            detail="Document ingestion failed"
+            detail=str(error)
         )
 
 
@@ -109,16 +114,20 @@ def chat(
 
     except ValueError as error:
 
+        logger.exception("RAG validation error")
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
-    except Exception:
+    except Exception as error:
+
+        logger.exception("RAG chat request failed")
 
         raise HTTPException(
-            status_code=500,
-            detail="Chat request failed"
+            status_code=502,
+            detail="RAG chat generation failed"
         )
 
 

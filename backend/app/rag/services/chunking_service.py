@@ -3,7 +3,7 @@ import re
 
 class ChunkingService:
 
-    def __init__(self, chunk_size=400, overlap=60):
+    def __init__(self, chunk_size=100, overlap=20):
 
         if chunk_size <= 0:
             raise ValueError("Chunk size must be positive")

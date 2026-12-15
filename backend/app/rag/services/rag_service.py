@@ -1,5 +1,10 @@
+import logging
+
 from app.rag.services.retrieval_service import RetrievalService
 from app.rag.services.prompt_builder import PromptBuilder
+
+
+logger = logging.getLogger(__name__)
 
 
 class RAGService:
@@ -74,9 +79,22 @@ class RAGService:
     {question}
     """
 
-            search_question = self.llm_client.generate(
-                rewrite_prompt
-            )
+            try:
+                search_question = self.llm_client.generate(
+                    rewrite_prompt
+                ).strip()
+            except Exception as error:
+                logger.warning(
+                    "Question rewrite failed; using original question: %s",
+                    error
+                )
+                search_question = question
+
+            if not search_question:
+                logger.warning(
+                    "Question rewrite returned empty text; using original question"
+                )
+                search_question = question
 
         else:
 
@@ -85,8 +103,13 @@ class RAGService:
         # 5. Retrieve relevant document chunks
         chunks = self.retrieval_service.retrieve(
             question=search_question,
-            top_k=5,
+            top_k=3,
             document_ids=document_ids
+        )
+
+        logger.info(
+            "RAG retrieved %s document chunks",
+            len(chunks)
         )
 
         # 6. Check retrieval results
@@ -107,8 +130,21 @@ class RAGService:
                 chunks
             )
 
+            logger.info(
+                "RAG answer prompt length=%s characters",
+                len(prompt)
+            )
+
             # 8. Generate answer
             answer = self.llm_client.generate(prompt)
+
+            answer = answer.strip() if isinstance(answer, str) else ""
+
+            if not answer:
+                logger.warning("RAG generation returned an empty answer")
+                raise RuntimeError(
+                    "The language model returned an empty answer"
+                )
 
             sources = [
                 {

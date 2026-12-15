@@ -56,6 +56,13 @@ class DocumentIngestionService:
                 pages
             )
 
+            print("Total pages:", len(pages))
+            print("Total chunks generated:", len(chunks))
+
+            for chunk in chunks:
+                print("Chunk:", chunk["chunk_index"])
+                print("Content length:", len(chunk["text"]))
+
             if not chunks:
                 raise ValueError("No chunks generated")
 
