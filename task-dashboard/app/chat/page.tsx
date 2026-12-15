@@ -7,6 +7,7 @@ import {
     sendChatMessage,
     uploadRAGDocument,
     getRAGDocuments,
+    getChatHistory,
     type ChatMessage,
     type RAGDocument
 } from "@/lib/api";
@@ -30,8 +31,25 @@ export default function ChatPage() {
         }
     }
 
+    // Restore previous conversation
     useEffect(() => {
-        loadDocuments();
+        async function initialiseChat() {
+            await loadDocuments();
+
+            const savedId = localStorage.getItem("ai-hub-conversation-id");
+            if (!savedId) return;
+
+            try {
+                const history = await getChatHistory(savedId);
+                setConversationId(savedId);
+                setMessages(history.messages);
+            } catch (error) {
+                console.error("Could not restore conversation", error);
+                localStorage.removeItem("ai-hub-conversation-id");
+            }
+        }
+
+        initialiseChat();
     }, []);
 
     // Send chatbot message
@@ -47,6 +65,8 @@ export default function ChatPage() {
         try {
             const response = await sendChatMessage(userQuestion, conversationId);
             setConversationId(response.conversation_id);
+            localStorage.setItem("ai-hub-conversation-id", response.conversation_id);
+
             setMessages(previous => [...previous, {
                 role: "assistant",
                 content: response.answer,
@@ -84,6 +104,7 @@ export default function ChatPage() {
         setConversationId(undefined);
         setQuestion("");
         setError("");
+        localStorage.removeItem("ai-hub-conversation-id");
     }
 
     return (
@@ -226,9 +247,7 @@ export default function ChatPage() {
 
                         {/* Document List */}
                         <div className="mt-6">
-                            <h3 className="text-sm font-semibold mb-3">
-                                Uploaded Documents ({documents.length})
-                            </h3>
+                            <h3 className="text-sm font-semibold mb-3">Uploaded Documents ({documents.length})</h3>
 
                             <div className="space-y-3">
                                 {documents.map(document => (

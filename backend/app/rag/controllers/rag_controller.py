@@ -24,6 +24,12 @@ from app.rag.services.embedding_service import EmbeddingService
 from app.rag.services.retrieval_service import RetrievalService
 from app.rag.services.rag_service import RAGService
 
+from app.rag.dependencies import (
+    get_embedding_service,
+    get_vector_repository,
+    get_llm_client
+)
+
 from app.rag.adapters.ollama_adapter import OllamaAdapter
 import logging
 
@@ -84,9 +90,9 @@ def chat(
 
     try:
 
-        embedding_service = EmbeddingService()
+        embedding_service = get_embedding_service()
 
-        vector_repository = VectorRepository()
+        vector_repository = get_vector_repository()
 
         document_repository = DocumentRepository(db)
 
@@ -98,7 +104,7 @@ def chat(
             document_repository
         )
 
-        llm_client = OllamaAdapter()
+        llm_client = get_llm_client()
 
         rag_service = RAGService(
             retrieval_service,
