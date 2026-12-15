@@ -2,6 +2,7 @@ import DomainCard from "@/components/dashboard/DomainCard";
 import MainLayout from "@/components/layout/MainLayout";
 import { domains } from "@/data/domains";
 import MathTester from "@/components/MathTester"
+import Link from "next/link";
 
 export default function Home() {
 
@@ -25,6 +26,14 @@ export default function Home() {
                     </p>
 
                 </div>
+
+
+                <Link
+                    href="/chat"
+                    className="inline-flex items-center gap-2 mt-5 bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700"
+                >
+                    Open AI Knowledge Assistant
+                </Link>
 
                 {/* Search */}
 
